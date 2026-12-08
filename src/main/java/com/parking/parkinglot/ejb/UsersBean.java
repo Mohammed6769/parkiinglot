@@ -48,6 +48,17 @@ public class UsersBean {
         return userDtos;
     }
 
+    public Collection<String> findUsernamesByUserIds(Collection<Long> userIds) {
+        LOG.info("findUsernamesByUserIds");
+        if (userIds == null || userIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return entityManager
+                .createQuery("SELECT u.username FROM User u WHERE u.id IN :userIds", String.class)
+                .setParameter("userIds", userIds)
+                .getResultList();
+    }
+
     public boolean usernameExists(String username) {
         LOG.info("usernameExists");
         Long count = entityManager

@@ -1,7 +1,9 @@
 package com.parking.parkinglot.ejb;
 
 import com.parking.parkinglot.common.CarDto;
+import com.parking.parkinglot.common.CarPhotoDto;
 import com.parking.parkinglot.entities.Car;
+import com.parking.parkinglot.entities.CarPhoto;
 import com.parking.parkinglot.entities.User;
 import jakarta.ejb.EJBException;
 import jakarta.ejb.Stateless;
@@ -95,6 +97,35 @@ public class CarsBean {
         // given a new owner. Instead, evict the old owner from the shared cache so its cars collection
         // is reloaded from the database the next time it is read.
         entityManager.getEntityManagerFactory().getCache().evict(User.class, oldUser.getId());
+    }
+
+    public void addPhotoToCar(Long carId, String filename, String fileType, byte[] fileContent) {
+        LOG.info("addPhotoToCar");
+        CarPhoto photo = new CarPhoto();
+        photo.setFilename(filename);
+        photo.setFileType(fileType);
+        photo.setFileContent(fileContent);
+
+        Car car = entityManager.find(Car.class, carId);
+        if (car.getPhoto() != null) {
+            entityManager.remove(car.getPhoto());
+        }
+        car.setPhoto(photo);
+        photo.setCar(car);
+        entityManager.persist(photo);
+    }
+
+    public CarPhotoDto findPhotoByCarId(Long carId) {
+        LOG.info("findPhotoByCarId");
+        List<CarPhoto> photos = entityManager
+                .createQuery("SELECT p FROM CarPhoto p WHERE p.car.id = :id", CarPhoto.class)
+                .setParameter("id", carId)
+                .getResultList();
+        if (photos.isEmpty()) {
+            return null;
+        }
+        CarPhoto photo = photos.get(0); // the first element
+        return new CarPhotoDto(photo.getId(), photo.getFilename(), photo.getFileType(), photo.getFileContent());
     }
 
     public void deleteCarsByIds(Collection<Long> carIds) {

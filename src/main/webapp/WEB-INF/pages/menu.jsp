@@ -28,16 +28,21 @@
                     </c:if>
                 </ul>
                 <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <c:choose>
-                            <c:when test="${pageContext.request.getRemoteUser() == null}">
+                    <c:choose>
+                        <c:when test="${pageContext.request.getRemoteUser() == null}">
+                            <li class="nav-item">
                                 <a class="nav-link" href="${pageContext.request.contextPath}/Login">Login</a>
-                            </c:when>
-                            <c:otherwise>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="${pageContext.request.contextPath}/SignUp">Sign Up</a>
+                            </li>
+                        </c:when>
+                        <c:otherwise>
+                            <li class="nav-item">
                                 <a class="nav-link" href="${pageContext.request.contextPath}/Logout">Logout</a>
-                            </c:otherwise>
-                        </c:choose>
-                    </li>
+                            </li>
+                        </c:otherwise>
+                    </c:choose>
                 </ul>
             </div>
         </div>

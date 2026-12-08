@@ -48,6 +48,24 @@ public class UsersBean {
         return userDtos;
     }
 
+    public boolean usernameExists(String username) {
+        LOG.info("usernameExists");
+        Long count = entityManager
+                .createQuery("SELECT COUNT(u) FROM User u WHERE u.username = :username", Long.class)
+                .setParameter("username", username)
+                .getSingleResult();
+        return count > 0;
+    }
+
+    public boolean emailExists(String email) {
+        LOG.info("emailExists");
+        Long count = entityManager
+                .createQuery("SELECT COUNT(u) FROM User u WHERE u.email = :email", Long.class)
+                .setParameter("email", email)
+                .getSingleResult();
+        return count > 0;
+    }
+
     public void createUser(String username, String email, String password, Collection<String> groups) {
         LOG.info("createUser");
 

@@ -2,16 +2,21 @@ package com.parking.parkinglot.entities;
 
 import jakarta.persistence.*;
 
+import java.util.Objects;
+
 @Entity
 @Table(name = "cars")
 public class Car {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @Column(name = "id", nullable = false)
     private Long id;
 
+    @Column(name = "license_plate", unique = true, nullable = false, length = 100)
     private String licensePlate;
 
+    @Column(name = "parking_spot", unique = true, nullable = false, length = 100)
     private String parkingSpot;
 
     @ManyToOne(optional = false)
@@ -51,5 +56,20 @@ public class Car {
 
     public void setOwner(User owner) {
         this.owner = owner;
+    }
+
+    // Identity is based only on the database id; the owner is not compared,
+    // which avoids infinite recursion between Car and User.
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Car other = (Car) o;
+        return id != null && Objects.equals(id, other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }

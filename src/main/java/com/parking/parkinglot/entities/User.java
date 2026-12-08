@@ -3,6 +3,7 @@ package com.parking.parkinglot.entities;
 import jakarta.persistence.*;
 
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -11,12 +12,16 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @Column(name = "id", nullable = false)
     private Long id;
 
+    @Column(name = "username", unique = true, nullable = false, length = 100)
     private String username;
 
+    @Column(name = "email", unique = true, nullable = false, length = 100)
     private String email;
 
+    @Column(name = "password", length = 255)
     private String password;
 
     @OneToMany(mappedBy = "owner", orphanRemoval = true)
@@ -63,5 +68,20 @@ public class User {
 
     public void setCars(Set<Car> cars) {
         this.cars = cars;
+    }
+
+    // Identity is based only on the database id, so the cars collection is never traversed
+    // (no infinite recursion between User and Car) and transient entities are only equal to themselves.
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        User other = (User) o;
+        return id != null && Objects.equals(id, other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }

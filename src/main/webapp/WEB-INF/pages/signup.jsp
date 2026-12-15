@@ -13,7 +13,7 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label for="username">Username</label>
-                <input type="text" class="form-control" id="username" name="username" maxlength="100"
+                <input type="text" class="form-control" id="username" name="username" minlength="3" maxlength="100"
                        value="${fn:escapeXml(username)}" required>
                 <div class="invalid-feedback">
                     Username is required.

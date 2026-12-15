@@ -11,7 +11,7 @@ repositories {
 }
 
 ext {
-    junitVersion = '6.1.3'
+    junitVersion = '5.10.2'
 }
 
 java {
@@ -19,8 +19,19 @@ java {
     targetCompatibility = '21'
 }
 
-tasks.withType(JavaCompile) {
+tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+// to fix the problem with the default gradle output directories for the test discovery of
+// beans.xml and persistence.xml
+sourceSets {
+    main {
+        output.resourcesDir = "build/classes/java/main"
+    }
+    test {
+        output.resourcesDir = "build/classes/java/test"
+    }
 }
 
 dependencies {
@@ -29,8 +40,21 @@ dependencies {
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:${junitVersion}")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junitVersion}")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // to be able to use @Mock in the tests
+    testImplementation("org.mockito:mockito-junit-jupiter:5.14.2")
+
+    // to be able to use CDI in the tests
+    testImplementation("de.hilling.junit.cdi:cdi-test-core:4.3.0")
+    testImplementation("de.hilling.junit.cdi:cdi-test-jee:4.3.0")
+
+    // to use an in-memory database in the tests
+    testRuntimeOnly("org.hibernate:hibernate-core-jakarta:5.6.15.Final")
+    testRuntimeOnly("com.h2database:h2:2.3.232")
 }
 
 test {
     useJUnitPlatform()
+    jvmArgs "-javaagent:${configurations.testRuntimeClasspath.find { it.name.contains('mockito-core') }}", "-Xshare:off"
 }

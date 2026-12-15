@@ -42,8 +42,8 @@ public class SignUp extends HttpServlet {
         String error = null;
         if (username.isEmpty() || email.isEmpty() || password == null || password.isEmpty()) {
             error = "All fields are required.";
-        } else if (username.length() > 100 || email.length() > 100) {
-            error = "Username and email must have at most 100 characters.";
+        } else if (username.length() < 3 || username.length() > 100 || email.length() > 100) {
+            error = "The username must have between 3 and 100 characters and the email at most 100.";
         } else if (password.length() < MIN_PASSWORD_LENGTH) {
             error = "The password must have at least " + MIN_PASSWORD_LENGTH + " characters.";
         } else if (!password.equals(confirmPassword)) {

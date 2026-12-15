@@ -89,6 +89,46 @@ public class UsersBean {
         assignGroupsToUser(username, groups);
     }
 
+    public UserDto findById(Long userId) {
+        LOG.info("findById");
+        User user = entityManager.find(User.class, userId);
+        if (user == null) {
+            return null;
+        }
+        return new UserDto(user.getId(), user.getUsername(), user.getEmail());
+    }
+
+    public List<String> findUserGroupsByUsername(String username) {
+        LOG.info("findUserGroupsByUsername");
+        return entityManager
+                .createQuery("SELECT g.userGroup FROM UserGroup g WHERE g.username = :username", String.class)
+                .setParameter("username", username)
+                .getResultList();
+    }
+
+    /**
+     * Updates a user. The password is changed only when a new (non-empty) password is given.
+     * The usergroups are linked to the user by username, so they are rewritten for the (possibly new) username.
+     */
+    public void updateUser(Long userId, String username, String email, String password, Collection<String> groups) {
+        LOG.info("updateUser");
+
+        User user = entityManager.find(User.class, userId);
+        String oldUsername = user.getUsername();
+
+        user.setUsername(username);
+        user.setEmail(email);
+        if (password != null && !password.isEmpty()) {
+            user.setPassword(passwordBean.convertToSha256(password));
+        }
+
+        entityManager
+                .createQuery("DELETE FROM UserGroup g WHERE g.username = :username")
+                .setParameter("username", oldUsername)
+                .executeUpdate();
+        assignGroupsToUser(username, groups);
+    }
+
     private void assignGroupsToUser(String username, Collection<String> groups) {
         LOG.info("assignGroupsToUser");
 

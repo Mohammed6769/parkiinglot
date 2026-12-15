@@ -1,4 +1,4 @@
-package com.parking.parkinglot.servlets;
+package com.parking.parkinglot.servlets.cars;
 
 import com.parking.parkinglot.common.CarDto;
 import com.parking.parkinglot.ejb.CarsBean;
@@ -23,6 +23,8 @@ import java.util.List;
 @WebServlet(name = "Cars", value = "/Cars")
 public class Cars extends HttpServlet {
 
+    private static final int TOTAL_PARKING_SPOTS = 10;
+
     @Inject
     CarsBean carsBean;
 
@@ -31,9 +33,9 @@ public class Cars extends HttpServlet {
             throws ServletException, IOException {
         List<CarDto> cars = carsBean.findAllCars();
         request.setAttribute("cars", cars);
-        request.setAttribute("numberOfFreeParkingSpots", 10);
+        request.setAttribute("numberOfFreeParkingSpots", Math.max(0, TOTAL_PARKING_SPOTS - cars.size()));
         request.setAttribute("activePage", "Cars");
-        request.getRequestDispatcher("/WEB-INF/pages/cars.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/pages/cars/cars.jsp").forward(request, response);
     }
 
     @Override

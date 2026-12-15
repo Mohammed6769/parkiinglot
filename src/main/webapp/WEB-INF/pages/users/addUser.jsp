@@ -7,16 +7,16 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label for="username">Username</label>
-                <input type="text" class="form-control" id="username" name="username" placeholder="" value="" required>
+                <input type="text" class="form-control" id="username" name="username" placeholder="" value="" minlength="3" maxlength="100" required>
                 <div class="invalid-feedback">
-                    Username is required.
+                    Username is required (3-100 characters).
                 </div>
             </div>
         </div>
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label for="email">Email</label>
-                <input type="email" class="form-control" id="email" name="email" placeholder="" value="" required>
+                <input type="email" class="form-control" id="email" name="email" placeholder="" value="" maxlength="100" required>
                 <div class="invalid-feedback">
                     A valid email is required.
                 </div>
